@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Componentes — BuildLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0f0f0f; --bg3: #141414;
+    --border: rgba(255,255,255,0.06); --border2: rgba(255,255,255,0.12);
+    --text: #f2f2f2; --muted: #555; --muted2: #888;
+    --accent: #5b9cf6; --accent2: #3d7eea;
+    --green: #3ecf8e; --orange: #f97316; --red: #ef4444;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; cursor:none; }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity:0.025; pointer-events:none; z-index:1000;
+  }
+  .cursor { width:10px; height:10px; background:var(--accent); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:transform 0.1s, width 0.3s, height 0.3s; }
+  .cursor-ring { width:36px; height:36px; border:1px solid rgba(91,156,246,0.4); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:left 0.12s ease, top 0.12s ease, width 0.3s, height 0.3s; }
+
+  nav { display:flex; align-items:center; justify-content:space-between; padding:20px 48px; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:500; background:rgba(8,8,8,0.92); backdrop-filter:blur(20px); }
+  .logo { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; letter-spacing:-0.5px; color:#fff; text-decoration:none; }
+  .logo em { color:var(--accent); font-style:normal; }
+  .nav-links { display:flex; gap:32px; list-style:none; }
+  .nav-links a { font-size:13px; color:var(--muted2); text-decoration:none; transition:color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color:var(--text); }
+  .nav-tag { font-size:10px; font-weight:500; letter-spacing:1px; text-transform:uppercase; color:var(--accent); background:rgba(91,156,246,0.1); border:1px solid rgba(91,156,246,0.2); padding:5px 12px; border-radius:20px; }
+
+  .page-header { padding:72px 48px 48px; }
+  .page-header h1 { font-family:'Syne',sans-serif; font-size:clamp(40px,6vw,72px); font-weight:800; letter-spacing:-2px; line-height:0.95; margin-bottom:16px; opacity:0; animation:fadeUp 0.7s 0.1s ease both; }
+  .page-header p { font-size:14px; color:var(--muted2); max-width:480px; line-height:1.8; opacity:0; animation:fadeUp 0.7s 0.25s ease both; }
+
+  .filter-bar { display:flex; gap:8px; padding:0 48px 36px; flex-wrap:wrap; opacity:0; animation:fadeUp 0.7s 0.35s ease both; }
+  .filter-btn { font-size:11px; font-weight:500; letter-spacing:0.5px; color:var(--muted2); background:transparent; border:1px solid var(--border); border-radius:8px; padding:7px 16px; cursor:none; transition:all 0.2s; }
+  .filter-btn.active, .filter-btn:hover { color:var(--text); border-color:var(--border2); background:rgba(255,255,255,0.04); }
+
+  .comp-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:0 48px 80px; }
+  .comp-card {
+    background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:36px;
+    cursor:none; transition:all 0.3s; display:flex; flex-direction:column; gap:20px;
+    opacity:0; transform:translateY(20px); transition:opacity 0.6s ease, transform 0.6s ease, border-color 0.3s;
+  }
+  .comp-card.visible { opacity:1; transform:translateY(0); }
+  .comp-card:hover { border-color:var(--border2); }
+  .comp-card-top { display:flex; align-items:flex-start; justify-content:space-between; }
+  .comp-meta { display:flex; flex-direction:column; gap:8px; }
+  .comp-type { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:4px 10px; border-radius:6px; display:inline-block; width:fit-content; }
+  .t-gpu { color:var(--accent); background:rgba(91,156,246,0.1); border:1px solid rgba(91,156,246,0.2); }
+  .t-cpu { color:var(--orange); background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.2); }
+  .t-ram { color:var(--green); background:rgba(62,207,142,0.1); border:1px solid rgba(62,207,142,0.2); }
+  .t-ssd { color:#c084fc; background:rgba(192,132,252,0.1); border:1px solid rgba(192,132,252,0.2); }
+  .comp-name { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.5px; color:var(--text); line-height:1.1; }
+  .comp-brand { font-size:12px; color:var(--muted); }
+  .comp-verdict { font-size:10px; font-weight:600; padding:4px 12px; border-radius:6px; align-self:flex-start; white-space:nowrap; }
+  .v-yes { color:var(--green); background:rgba(62,207,142,0.08); border:1px solid rgba(62,207,142,0.2); }
+  .v-wait { color:var(--orange); background:rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.2); }
+  .comp-scores { display:flex; flex-direction:column; gap:12px; }
+  .sr { display:flex; align-items:center; gap:12px; }
+  .sr-name { font-size:11px; color:var(--muted); min-width:110px; }
+  .sr-track { flex:1; height:2px; background:rgba(255,255,255,0.06); border-radius:1px; overflow:hidden; }
+  .sr-bar { height:100%; border-radius:1px; width:0; transition:width 1.6s cubic-bezier(0.4,0,0.2,1); }
+  .sb { background:var(--accent); } .so { background:var(--orange); } .sg { background:var(--green); } .sp { background:#c084fc; }
+  .sr-val { font-size:11px; color:var(--muted2); min-width:20px; text-align:right; }
+  .comp-opinion { font-size:13px; color:var(--muted2); line-height:1.7; padding-top:16px; border-top:1px solid var(--border); }
+  .comp-price { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; letter-spacing:-0.8px; color:var(--text); }
+  .comp-price span { font-size:12px; color:var(--muted); font-family:'DM Sans',sans-serif; font-weight:400; margin-left:4px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  footer { border-top:1px solid var(--border); padding:36px 48px; display:flex; align-items:center; justify-content:space-between; }
+  .footer-logo { font-family:'Syne',sans-serif; font-size:16px; font-weight:800; color:rgba(255,255,255,0.2); }
+  .footer-logo em { color:rgba(91,156,246,0.4); font-style:normal; }
+  footer p { font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="index.html" class="logo">Build<em>Lab</em></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="componentes.html" class="active">Componentes</a></li>
+    <li><a href="guias.html">Guías</a></li>
+    <li><a href="accesorios.html">Accesorios</a></li>
+  </ul>
+  <div><span class="nav-tag">4º ESO · Digitalización</span></div>
+</nav>
+
+<div class="page-header">
+  <h1>Análisis de<br><span style="color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.2)">componentes</span></h1>
+  <p>Cada componente que aparece aquí lo he investigado a fondo. Valoración honesta, sin publicidad, solo mi opinión.</p>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active">Todos</button>
+  <button class="filter-btn">GPU</button>
+  <button class="filter-btn">CPU</button>
+  <button class="filter-btn">RAM</button>
+  <button class="filter-btn">SSD</button>
+</div>
+
+<div class="comp-grid">
+
+  <div class="comp-card">
+    <div class="comp-card-top">
+      <div class="comp-meta">
+        <span class="comp-type t-gpu">GPU</span>
+        <div class="comp-name">RTX 4060</div>
+        <div class="comp-brand">Nvidia · 8GB GDDR6 · DLSS 3 · Ada Lovelace</div>
+      </div>
+      <span class="comp-verdict v-yes">✓ Recomendado</span>
+    </div>
+    <div class="comp-scores">
+      <div class="sr"><span class="sr-name">Rendimiento gaming</span><div class="sr-track"><div class="sr-bar sb" data-w="82"></div></div><span class="sr-val">8.2</span></div>
+      <div class="sr"><span class="sr-name">Calidad/precio</span><div class="sr-track"><div class="sr-bar sb" data-w="76"></div></div><span class="sr-val">7.6</span></div>
+      <div class="sr"><span class="sr-name">Temperatura</span><div class="sr-track"><div class="sr-bar sb" data-w="88"></div></div><span class="sr-val">8.8</span></div>
+      <div class="sr"><span class="sr-name">Ruido</span><div class="sr-track"><div class="sr-bar sb" data-w="84"></div></div><span class="sr-val">8.4</span></div>
+    </div>
+    <div class="comp-opinion">La RTX 4060 es una buena opción si buscas jugar en 1080p sin gastar demasiado. El DLSS 3 le da una ventaja enorme en juegos compatibles, sacando frames que la tarjeta sola no podría. El consumo es bajo para lo que rinde y las temperaturas se mantienen genial. El único punto débil es el bus de memoria de 128 bits, que limita un poco en 1440p. Para gaming 1080p o empezar en PC gaming: merece la pena.</div>
+    <div class="comp-price">299€ <span>aprox.</span></div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-card-top">
+      <div class="comp-meta">
+        <span class="comp-type t-cpu">CPU</span>
+        <div class="comp-name">Ryzen 5 7600X</div>
+        <div class="comp-brand">AMD · 6 núcleos 12 hilos · AM5 · DDR5</div>
+      </div>
+      <span class="comp-verdict v-yes">✓ Recomendado</span>
+    </div>
+    <div class="comp-scores">
+      <div class="sr"><span class="sr-name">Rendimiento</span><div class="sr-track"><div class="sr-bar so" data-w="88"></div></div><span class="sr-val">8.8</span></div>
+      <div class="sr"><span class="sr-name">Calidad/precio</span><div class="sr-track"><div class="sr-bar so" data-w="72"></div></div><span class="sr-val">7.2</span></div>
+      <div class="sr"><span class="sr-name">Consumo</span><div class="sr-track"><div class="sr-bar so" data-w="60"></div></div><span class="sr-val">6.0</span></div>
+      <div class="sr"><span class="sr-name">Temperatura</span><div class="sr-track"><div class="sr-bar so" data-w="65"></div></div><span class="sr-val">6.5</span></div>
+    </div>
+    <div class="comp-opinion">CPU muy rápida en single-core, lo que importa para gaming. El problema es que se calienta bastante y pide una buena refrigeración. La plataforma AM5 tiene futuro (compatibilidad con Ryzen 7000 y 8000) pero obliga a comprar placa nueva y RAM DDR5, lo que sube el coste total. Si ya tienes presupuesto para el salto, merece la pena. Si no, el Ryzen 5 5600 en AM4 ofrece mejor valor total.</div>
+    <div class="comp-price">219€ <span>aprox.</span></div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-card-top">
+      <div class="comp-meta">
+        <span class="comp-type t-ram">RAM</span>
+        <div class="comp-name">Kingston Fury Beast</div>
+        <div class="comp-brand">32GB DDR5 · 5600MHz · CL40 · XMP 3.0</div>
+      </div>
+      <span class="comp-verdict v-yes">✓ Top pick</span>
+    </div>
+    <div class="comp-scores">
+      <div class="sr"><span class="sr-name">Velocidad</span><div class="sr-track"><div class="sr-bar sg" data-w="85"></div></div><span class="sr-val">8.5</span></div>
+      <div class="sr"><span class="sr-name">Calidad/precio</span><div class="sr-track"><div class="sr-bar sg" data-w="93"></div></div><span class="sr-val">9.3</span></div>
+      <div class="sr"><span class="sr-name">Compatibilidad</span><div class="sr-track"><div class="sr-bar sg" data-w="90"></div></div><span class="sr-val">9.0</span></div>
+    </div>
+    <div class="comp-opinion">Para mí, la mejor RAM DDR5 en relación calidad/precio del mercado. 32GB es hoy el estándar para gaming y trabajo, y 5600MHz a este precio es una barbaridad. El perfil XMP 3.0 se activa solo en la BIOS con un click. Sin RGB (lo cual me parece bien, baja el precio). Si vas a montar un PC con plataforma AM5 o Intel 13ª gen, es mi primera recomendación sin dudarlo.</div>
+    <div class="comp-price">89€ <span>aprox.</span></div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-card-top">
+      <div class="comp-meta">
+        <span class="comp-type t-ssd">SSD</span>
+        <div class="comp-name">WD Black SN850X</div>
+        <div class="comp-brand">1TB NVMe PCIe 4.0 · 7300MB/s lectura</div>
+      </div>
+      <span class="comp-verdict v-yes">✓ Recomendado</span>
+    </div>
+    <div class="comp-scores">
+      <div class="sr"><span class="sr-name">Velocidad lectura</span><div class="sr-track"><div class="sr-bar sp" data-w="96"></div></div><span class="sr-val">9.6</span></div>
+      <div class="sr"><span class="sr-name">Calidad/precio</span><div class="sr-track"><div class="sr-bar sp" data-w="80"></div></div><span class="sr-val">8.0</span></div>
+      <div class="sr"><span class="sr-name">Fiabilidad</span><div class="sr-track"><div class="sr-bar sp" data-w="92"></div></div><span class="sr-val">9.2</span></div>
+    </div>
+    <div class="comp-opinion">Uno de los SSDs NVMe más rápidos que puedes comprar. Las velocidades de lectura y escritura son brutales, lo que se nota en tiempos de carga de juegos y al mover archivos grandes. Para edición de vídeo 4K es especialmente buena elección. No es el más barato del mercado, pero la diferencia de velocidad respecto a opciones más baratas es notable y se nota en el día a día.</div>
+    <div class="comp-price">109€ <span>aprox.</span></div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-logo">Build<em>Lab</em></div>
+  <p>Hecho con pasión por el hardware · 4º ESO Digitalización</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  });
+  const cards = document.querySelectorAll('.comp-card');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach((e,i) => { if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'), i*100); } });
+  }, {threshold:0.1});
+  cards.forEach(c => io.observe(c));
+  const bars = document.querySelectorAll('.sr-bar');
+  const bIO = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ const w=e.target.getAttribute('data-w'); setTimeout(()=>{e.target.style.width=w+'%'},300); bIO.unobserve(e.target); } });
+  }, {threshold:0.2});
+  bars.forEach(b => bIO.observe(b));
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => { document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guías — BuildLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808; --bg2:#0f0f0f; --bg3:#141414;
+    --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.12);
+    --text:#f2f2f2; --muted:#555; --muted2:#888;
+    --accent:#5b9cf6; --green:#3ecf8e; --orange:#f97316;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.025;pointer-events:none;z-index:1000;}
+  .cursor{width:10px;height:10px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s;}
+  .cursor-ring{width:36px;height:36px;border:1px solid rgba(91,156,246,0.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left 0.12s ease,top 0.12s ease;}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 48px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500;background:rgba(8,8,8,0.92);backdrop-filter:blur(20px);}
+  .logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.5px;color:#fff;text-decoration:none;}
+  .logo em{color:var(--accent);font-style:normal;}
+  .nav-links{display:flex;gap:32px;list-style:none;}
+  .nav-links a{font-size:13px;color:var(--muted2);text-decoration:none;transition:color 0.2s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--text);}
+  .nav-tag{font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--accent);background:rgba(91,156,246,0.1);border:1px solid rgba(91,156,246,0.2);padding:5px 12px;border-radius:20px;}
+
+  .page-header{padding:72px 48px 48px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:clamp(40px,6vw,72px);font-weight:800;letter-spacing:-2px;line-height:0.95;margin-bottom:16px;opacity:0;animation:fadeUp 0.7s 0.1s ease both;}
+  .page-header p{font-size:14px;color:var(--muted2);max-width:500px;line-height:1.8;opacity:0;animation:fadeUp 0.7s 0.25s ease both;}
+
+  .guide-list{display:flex;flex-direction:column;gap:0;margin:0 48px 80px;border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+  
+  .guide-item{
+    display:grid;grid-template-columns:80px 1fr auto;
+    align-items:start;gap:32px;padding:40px;
+    border-bottom:1px solid var(--border);
+    background:var(--bg2);cursor:none;
+    transition:background 0.3s;
+    opacity:0;transform:translateY(16px);
+    transition:opacity 0.6s ease,transform 0.6s ease,background 0.3s;
+  }
+  .guide-item:last-child{border-bottom:none;}
+  .guide-item.visible{opacity:1;transform:translateY(0);}
+  .guide-item:hover{background:var(--bg3);}
+
+  .guide-n{
+    font-family:'Syne',sans-serif;font-size:52px;font-weight:800;
+    letter-spacing:-2px;color:rgba(255,255,255,0.06);line-height:1;
+    margin-top:2px;
+  }
+  .guide-body{display:flex;flex-direction:column;gap:12px;}
+  .guide-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .guide-budget{font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+  .guide-dif{font-size:10px;font-weight:500;padding:3px 9px;border-radius:6px;}
+  .dif-easy{color:var(--green);background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.2);}
+  .dif-med{color:var(--orange);background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.2);}
+  .guide-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.5px;color:var(--text);line-height:1.1;}
+  .guide-desc{font-size:13px;color:var(--muted2);line-height:1.7;max-width:600px;}
+  .guide-parts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+  .part-chip{font-size:10px;color:var(--muted2);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:4px 10px;}
+  .guide-steps{display:flex;flex-direction:column;gap:0;min-width:240px;}
+  .step{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .step:last-child{border-bottom:none;}
+  .step-n{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);min-width:20px;}
+  .step-text{font-size:12px;color:var(--muted2);line-height:1.4;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  footer{border-top:1px solid var(--border);padding:36px 48px;display:flex;align-items:center;justify-content:space-between;}
+  .footer-logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:rgba(255,255,255,0.2);}
+  .footer-logo em{color:rgba(91,156,246,0.4);font-style:normal;}
+  footer p{font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="index.html" class="logo">Build<em>Lab</em></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="componentes.html">Componentes</a></li>
+    <li><a href="guias.html" class="active">Guías</a></li>
+    <li><a href="accesorios.html">Accesorios</a></li>
+  </ul>
+  <div><span class="nav-tag">4º ESO · Digitalización</span></div>
+</nav>
+
+<div class="page-header">
+  <h1>Guías de<br><span style="color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.2)">montaje</span></h1>
+  <p>Desde elegir los componentes hasta encender el PC por primera vez. Guías escritas de forma sencilla para que cualquiera pueda montar su propio ordenador.</p>
+</div>
+
+<div class="guide-list">
+
+  <div class="guide-item">
+    <div class="guide-n">01</div>
+    <div class="guide-body">
+      <div class="guide-top">
+        <span class="guide-budget">~500€</span>
+        <span class="guide-dif dif-easy">Nivel principiante</span>
+      </div>
+      <div class="guide-title">PC gaming entry level · 1080p</div>
+      <div class="guide-desc">La build perfecta para empezar en el PC gaming sin arruinarte. Juega a todos los juegos actuales en 1080p con buena tasa de fotogramas. Fácil de montar, componentes muy disponibles en España y con mucho soporte online si tienes dudas.</div>
+      <div class="guide-parts">
+        <span class="part-chip">Ryzen 5 5600</span>
+        <span class="part-chip">RTX 4060</span>
+        <span class="part-chip">16GB DDR4 3200MHz</span>
+        <span class="part-chip">500GB NVMe</span>
+        <span class="part-chip">Caja ATX Midi</span>
+        <span class="part-chip">Fuente 650W 80+ Bronze</span>
+      </div>
+    </div>
+    <div class="guide-steps">
+      <div class="step"><span class="step-n">01</span><span class="step-text">Instalar CPU en la placa base</span></div>
+      <div class="step"><span class="step-n">02</span><span class="step-text">Colocar RAM en los slots correctos</span></div>
+      <div class="step"><span class="step-n">03</span><span class="step-text">Instalar NVMe en la ranura M.2</span></div>
+      <div class="step"><span class="step-n">04</span><span class="step-text">Montar placa en la caja</span></div>
+      <div class="step"><span class="step-n">05</span><span class="step-text">Instalar GPU y conectar PCIe</span></div>
+      <div class="step"><span class="step-n">06</span><span class="step-text">Conectar la fuente y cables</span></div>
+      <div class="step"><span class="step-n">07</span><span class="step-text">Instalar Windows / Linux</span></div>
+    </div>
+  </div>
+
+  <div class="guide-item">
+    <div class="guide-n">02</div>
+    <div class="guide-body">
+      <div class="guide-top">
+        <span class="guide-budget">~900€</span>
+        <span class="guide-dif dif-med">Nivel intermedio</span>
+      </div>
+      <div class="guide-title">PC gaming avanzado · 1440p</div>
+      <div class="guide-desc">Una build seria para gaming en 1440p con todo al máximo. También ideal para streamers que quieren emitir y jugar a la vez sin notar bajadas de rendimiento. Componentes de última generación que durarán muchos años.</div>
+      <div class="guide-parts">
+        <span class="part-chip">Ryzen 7 7700X</span>
+        <span class="part-chip">RTX 4070</span>
+        <span class="part-chip">32GB DDR5 5600MHz</span>
+        <span class="part-chip">1TB NVMe PCIe 4.0</span>
+        <span class="part-chip">Refrigeración líquida 240mm</span>
+        <span class="part-chip">Fuente 750W 80+ Gold</span>
+      </div>
+    </div>
+    <div class="guide-steps">
+      <div class="step"><span class="step-n">01</span><span class="step-text">Preparar plataforma AM5</span></div>
+      <div class="step"><span class="step-n">02</span><span class="step-text">Instalar RAM DDR5 (slots A2-B2)</span></div>
+      <div class="step"><span class="step-n">03</span><span class="step-text">Montar refrigeración líquida</span></div>
+      <div class="step"><span class="step-n">04</span><span class="step-text">Gestión de cables en la caja</span></div>
+      <div class="step"><span class="step-n">05</span><span class="step-text">Instalar GPU RTX 4070</span></div>
+      <div class="step"><span class="step-n">06</span><span class="step-text">Activar XMP/EXPO en BIOS</span></div>
+      <div class="step"><span class="step-n">07</span><span class="step-text">Drivers y configuración Windows</span></div>
+    </div>
+  </div>
+
+  <div class="guide-item">
+    <div class="guide-n">03</div>
+    <div class="guide-body">
+      <div class="guide-top">
+        <span class="guide-budget">~700€</span>
+        <span class="guide-dif dif-med">Nivel intermedio</span>
+      </div>
+      <div class="guide-title">PC para trabajo y edición de vídeo</div>
+      <div class="guide-desc">Enfocada en productividad: CPU con muchos núcleos, mucha RAM y almacenamiento NVMe rápido. Para edición en Premiere, DaVinci Resolve, diseño en Photoshop o simplemente tener 30 pestañas abiertas sin que se cuelgue nada.</div>
+      <div class="guide-parts">
+        <span class="part-chip">Core i7-13700</span>
+        <span class="part-chip">32GB DDR5</span>
+        <span class="part-chip">2TB NVMe PCIe 4.0</span>
+        <span class="part-chip">RTX 4060 (aceleración GPU)</span>
+        <span class="part-chip">Fuente 750W 80+ Gold</span>
+      </div>
+    </div>
+    <div class="guide-steps">
+      <div class="step"><span class="step-n">01</span><span class="step-text">Placa Intel Z790 o B760</span></div>
+      <div class="step"><span class="step-n">02</span><span class="step-text">Instalar i7-13700 con cuidado</span></div>
+      <div class="step"><span class="step-n">03</span><span class="step-text">Colocar 2 SSDs NVMe</span></div>
+      <div class="step"><span class="step-n">04</span><span class="step-text">32GB RAM en dual channel</span></div>
+      <div class="step"><span class="step-n">05</span><span class="step-text">Refrigeración torre doble fan</span></div>
+      <div class="step"><span class="step-n">06</span><span class="step-text">Instalar software de edición</span></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-logo">Build<em>Lab</em></div>
+  <p>Hecho con pasión por el hardware · 4º ESO Digitalización</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX+'px'; cursor.style.top = e.clientY+'px';
+    ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px';
+  });
+  const items = document.querySelectorAll('.guide-item');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach((e,i) => { if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'), i*120); });
+  }, {threshold:0.05});
+  items.forEach(el => io.observe(el));
+</script>
+</body>
+</html>

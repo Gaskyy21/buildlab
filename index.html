@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildLab — Tu guía de hardware</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --bg2: #0f0f0f;
+    --bg3: #141414;
+    --border: rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f2f2f2;
+    --muted: #555;
+    --muted2: #888;
+    --accent: #5b9cf6;
+    --accent2: #3d7eea;
+    --green: #3ecf8e;
+    --orange: #f97316;
+    --red: #ef4444;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(91,156,246,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: left 0.12s ease, top 0.12s ease, width 0.3s, height 0.3s;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 6px; height: 6px; }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 52px; height: 52px; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none; z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 500;
+    background: rgba(8,8,8,0.92);
+    backdrop-filter: blur(20px);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800;
+    letter-spacing: -0.5px; color: #fff;
+    text-decoration: none;
+  }
+  .logo em { color: var(--accent); font-style: normal; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 13px; color: var(--muted2); text-decoration: none;
+    font-weight: 400; transition: color 0.2s; letter-spacing: 0.3px;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-tag {
+    font-size: 10px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent); background: rgba(91,156,246,0.1);
+    border: 1px solid rgba(91,156,246,0.2);
+    padding: 5px 12px; border-radius: 20px;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 100px 48px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid-line {
+    position: absolute; top: 0; bottom: 0;
+    width: 1px; background: var(--border);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted2); margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-eyebrow span {
+    display: inline-block; width: 24px; height: 1px; background: var(--muted);
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -3px; color: var(--text);
+    margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero h1 .line2 { display: block; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.25); }
+  .hero h1 .accent { color: var(--accent); -webkit-text-stroke: 0; }
+  .hero-desc {
+    font-size: 15px; color: var(--muted2); line-height: 1.8;
+    max-width: 420px; margin-bottom: 44px;
+    opacity: 0; animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 12px; align-items: center;
+    opacity: 0; animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .btn-primary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; color: #fff;
+    background: var(--accent); border: none; border-radius: 10px;
+    padding: 13px 28px; cursor: none; transition: all 0.25s;
+    display: flex; align-items: center; gap: 8px; letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 400; color: var(--muted2);
+    background: none; border: 1px solid var(--border2); border-radius: 10px;
+    padding: 13px 28px; cursor: none; transition: all 0.25s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    overflow: hidden; padding: 14px 0; margin-bottom: 80px;
+    opacity: 0; animation: fadeIn 1s 0.6s ease both;
+  }
+  .marquee-track {
+    display: flex; gap: 0; width: max-content;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); padding: 0 32px; white-space: nowrap;
+    display: flex; align-items: center; gap: 32px;
+  }
+  .marquee-item::after { content: '·'; color: var(--border2); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* STATS */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin: 0 48px 80px;
+  }
+  .stat {
+    padding: 32px 36px; border-right: 1px solid var(--border);
+    opacity: 0; animation: fadeUp 0.6s ease both;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-n {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px; font-weight: 800; letter-spacing: -2px;
+    color: var(--text); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-n em { color: var(--accent); font-style: normal; }
+  .stat-l { font-size: 12px; color: var(--muted); letter-spacing: 0.3px; }
+
+  /* SECTION LABEL */
+  .section-label {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; margin-bottom: 24px;
+  }
+  .label-text {
+    font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .label-link {
+    font-size: 12px; color: var(--accent); text-decoration: none; transition: opacity 0.2s;
+  }
+  .label-link:hover { opacity: 0.7; }
+
+  /* ANALYSIS GRID */
+  .analysis-grid {
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 1px; background: var(--border);
+    margin: 0 48px 80px;
+    border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+  }
+  .acard {
+    background: var(--bg2); padding: 32px;
+    transition: background 0.3s;
+    cursor: none;
+  }
+  .acard:hover { background: var(--bg3); }
+  .acard.big { padding: 40px; }
+  .acard-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .acard-type {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 6px;
+  }
+  .t-gpu { color: var(--accent); background: rgba(91,156,246,0.1); border: 1px solid rgba(91,156,246,0.2); }
+  .t-cpu { color: var(--orange); background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.2); }
+  .t-ram { color: var(--green); background: rgba(62,207,142,0.1); border: 1px solid rgba(62,207,142,0.2); }
+  .acard-verdict {
+    font-size: 10px; font-weight: 500;
+    padding: 4px 10px; border-radius: 6px;
+  }
+  .v-yes { color: var(--green); background: rgba(62,207,142,0.08); border: 1px solid rgba(62,207,142,0.2); }
+  .v-wait { color: var(--orange); background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.2); }
+  .acard-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 800; letter-spacing: -1px;
+    color: var(--text); margin-bottom: 4px; line-height: 1.1;
+  }
+  .acard.big .acard-name { font-size: 34px; }
+  .acard-brand { font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+  .scores { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+  .score-row { display: flex; align-items: center; gap: 12px; }
+  .score-name { font-size: 11px; color: var(--muted); min-width: 96px; }
+  .score-track { flex: 1; height: 2px; background: rgba(255,255,255,0.06); border-radius: 1px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 1px; width: 0; transition: width 1.6s cubic-bezier(0.4,0,0.2,1); }
+  .sb { background: var(--accent); }
+  .so { background: var(--orange); }
+  .sg { background: var(--green); }
+  .score-num { font-size: 11px; color: var(--muted2); min-width: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+  .acard-price { font-size: 12px; color: var(--muted); }
+  .acard-price strong {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800; letter-spacing: -1px; color: var(--text);
+    margin-right: 4px;
+  }
+  .acard-summary {
+    font-size: 13px; color: var(--muted2); line-height: 1.7;
+    margin-bottom: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+  }
+
+  /* GUIDES */
+  .guides-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin: 0 48px 80px;
+  }
+  .gcard {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px;
+    cursor: none; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .gcard:hover { border-color: var(--border2); transform: translateY(-4px); }
+  .gcard-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 100px; font-weight: 800; letter-spacing: -4px;
+    color: rgba(255,255,255,0.03); line-height: 1;
+    position: absolute; top: 0; right: -8px;
+  }
+  .gcard-budget {
+    font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .gcard-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+    color: var(--text); margin-bottom: 10px; line-height: 1.2;
+  }
+  .gcard-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+  .gcard-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+  .chip {
+    font-size: 10px; color: var(--muted2);
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px; letter-spacing: 0.3px;
+  }
+  .gcard-arrow {
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+    transition: color 0.2s, gap 0.2s;
+  }
+  .gcard:hover .gcard-arrow { color: var(--accent); gap: 10px; }
+
+  /* ACCESSORIES */
+  .acc-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin: 0 48px 80px;
+  }
+  .accard {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px;
+    cursor: none; transition: all 0.3s;
+  }
+  .accard:hover { border-color: var(--border2); transform: translateY(-3px); }
+  .accard-icon {
+    width: 48px; height: 48px; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .accard-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .accard-cat { font-size: 11px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+  .accard-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .accard-price { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .accard-badge {
+    font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 6px;
+  }
+  .b-rec { color: var(--green); background: rgba(62,207,142,0.1); border: 1px solid rgba(62,207,142,0.2); }
+  .b-pop { color: var(--accent); background: rgba(91,156,246,0.1); border: 1px solid rgba(91,156,246,0.2); }
+  .b-val { color: var(--orange); background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.2); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border); padding: 36px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: rgba(255,255,255,0.2); }
+  .footer-logo em { color: rgba(91,156,246,0.4); font-style: normal; }
+  footer p { font-size: 11px; color: var(--muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-d1 { transition-delay: 0.1s; }
+  .reveal-d2 { transition-delay: 0.2s; }
+  .reveal-d3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="index.html" class="logo">Build<em>Lab</em></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Inicio</a></li>
+    <li><a href="componentes.html">Componentes</a></li>
+    <li><a href="guias.html">Guías</a></li>
+    <li><a href="accesorios.html">Accesorios</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-tag">4º ESO · Digitalización</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-line" style="left:48px"></div>
+  <div class="hero-grid-line" style="right:48px"></div>
+  <div class="hero-eyebrow"><span></span>Hardware · Guías · Análisis<span></span></div>
+  <h1>
+    Monta tu<br>
+    <span class="line2">PC perfecto</span>
+    <br><span class="accent">sin dramas.</span>
+  </h1>
+  <p class="hero-desc">Análisis honestos escritos por alguien que los ha probado. Guías paso a paso para todos los presupuestos. Los mejores accesorios calidad/precio.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="location.href='guias.html'">Ver guías de montaje →</button>
+    <button class="btn-ghost" onclick="location.href='componentes.html'">Análisis de componentes</button>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">CPU</div>
+    <div class="marquee-item">GPU</div>
+    <div class="marquee-item">RAM</div>
+    <div class="marquee-item">SSD NVMe</div>
+    <div class="marquee-item">Refrigeración</div>
+    <div class="marquee-item">Placa base</div>
+    <div class="marquee-item">Fuente de alimentación</div>
+    <div class="marquee-item">Gaming</div>
+    <div class="marquee-item">Workstation</div>
+    <div class="marquee-item">Calidad/precio</div>
+    <!-- repeated for seamless loop -->
+    <div class="marquee-item">CPU</div>
+    <div class="marquee-item">GPU</div>
+    <div class="marquee-item">RAM</div>
+    <div class="marquee-item">SSD NVMe</div>
+    <div class="marquee-item">Refrigeración</div>
+    <div class="marquee-item">Placa base</div>
+    <div class="marquee-item">Fuente de alimentación</div>
+    <div class="marquee-item">Gaming</div>
+    <div class="marquee-item">Workstation</div>
+    <div class="marquee-item">Calidad/precio</div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat reveal" style="animation-delay:0.1s">
+    <div class="stat-n">12<em>+</em></div>
+    <div class="stat-l">Análisis publicados</div>
+  </div>
+  <div class="stat reveal" style="animation-delay:0.2s">
+    <div class="stat-n">5<em>+</em></div>
+    <div class="stat-l">Guías de montaje</div>
+  </div>
+  <div class="stat reveal" style="animation-delay:0.3s">
+    <div class="stat-n">100<em>%</em></div>
+    <div class="stat-l">Opinión propia, sin copiar</div>
+  </div>
+  <div class="stat reveal" style="animation-delay:0.4s">
+    <div class="stat-n"><em>€</em></div>
+    <div class="stat-l">Mejor calidad/precio siempre</div>
+  </div>
+</div>
+
+<!-- ANÁLISIS -->
+<div class="section-label reveal">
+  <span class="label-text">Últimos análisis</span>
+  <a href="componentes.html" class="label-link">Ver todos los análisis →</a>
+</div>
+
+<div class="analysis-grid reveal">
+  <div class="acard big">
+    <div class="acard-top">
+      <span class="acard-type t-gpu">GPU</span>
+      <span class="acard-verdict v-yes">✓ Recomendado</span>
+    </div>
+    <div class="acard-name">RTX 4060</div>
+    <div class="acard-brand">Nvidia · 8GB GDDR6 · DLSS 3 · Ada Lovelace</div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-name">Rendimiento</span>
+        <div class="score-track"><div class="score-bar sb" data-w="82"></div></div>
+        <span class="score-num">8.2</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Calidad/precio</span>
+        <div class="score-track"><div class="score-bar sb" data-w="76"></div></div>
+        <span class="score-num">7.6</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Temperatura</span>
+        <div class="score-track"><div class="score-bar sb" data-w="88"></div></div>
+        <span class="score-num">8.8</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Ruido</span>
+        <div class="score-track"><div class="score-bar sb" data-w="84"></div></div>
+        <span class="score-num">8.4</span>
+      </div>
+    </div>
+    <div class="acard-summary">Buena tarjeta para 1080p. El DLSS 3 le da un empuje enorme en juegos compatibles. No es la mejor en calidad/precio de la gama, pero el rendimiento es sólido y las temperaturas son muy buenas.</div>
+    <div class="acard-price">Precio aprox. <strong>299€</strong></div>
+  </div>
+
+  <div class="acard">
+    <div class="acard-top">
+      <span class="acard-type t-cpu">CPU</span>
+      <span class="acard-verdict v-yes">✓ Recomendado</span>
+    </div>
+    <div class="acard-name">Ryzen 5<br>7600X</div>
+    <div class="acard-brand">AMD · 6 núcleos · Socket AM5</div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-name">Rendimiento</span>
+        <div class="score-track"><div class="score-bar so" data-w="88"></div></div>
+        <span class="score-num">8.8</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Calidad/precio</span>
+        <div class="score-track"><div class="score-bar so" data-w="72"></div></div>
+        <span class="score-num">7.2</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Consumo</span>
+        <div class="score-track"><div class="score-bar so" data-w="60"></div></div>
+        <span class="score-num">6.0</span>
+      </div>
+    </div>
+    <div class="acard-price"><strong>219€</strong></div>
+  </div>
+
+  <div class="acard">
+    <div class="acard-top">
+      <span class="acard-type t-ram">RAM</span>
+      <span class="acard-verdict v-yes">✓ Top pick</span>
+    </div>
+    <div class="acard-name">Kingston<br>Fury Beast</div>
+    <div class="acard-brand">32GB DDR5 · 5600MHz · CL40</div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-name">Velocidad</span>
+        <div class="score-track"><div class="score-bar sg" data-w="85"></div></div>
+        <span class="score-num">8.5</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Calidad/precio</span>
+        <div class="score-track"><div class="score-bar sg" data-w="93"></div></div>
+        <span class="score-num">9.3</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name">Compatibilidad</span>
+        <div class="score-track"><div class="score-bar sg" data-w="90"></div></div>
+        <span class="score-num">9.0</span>
+      </div>
+    </div>
+    <div class="acard-price"><strong>89€</strong></div>
+  </div>
+</div>
+
+<!-- GUÍAS -->
+<div class="section-label reveal">
+  <span class="label-text">Guías de montaje</span>
+  <a href="guias.html" class="label-link">Ver todas →</a>
+</div>
+
+<div class="guides-grid">
+  <div class="gcard reveal">
+    <div class="gcard-num">01</div>
+    <div class="gcard-budget">Presupuesto · ~500€</div>
+    <div class="gcard-title">PC gaming<br>entry level</div>
+    <div class="gcard-desc">Build sólida para jugar a 1080p con buena tasa de frames sin pasarse de presupuesto. Perfecta para empezar.</div>
+    <div class="gcard-chips">
+      <span class="chip">Ryzen 5 5600</span>
+      <span class="chip">RTX 4060</span>
+      <span class="chip">16GB DDR4</span>
+      <span class="chip">500GB NVMe</span>
+    </div>
+    <div class="gcard-arrow">Ver guía completa <span>→</span></div>
+  </div>
+
+  <div class="gcard reveal reveal-d1">
+    <div class="gcard-num">02</div>
+    <div class="gcard-budget">Presupuesto · ~900€</div>
+    <div class="gcard-title">PC gaming<br>avanzado</div>
+    <div class="gcard-desc">Rinde en 1440p con todos los ajustes al máximo. Ideal para gaming serio y streamers que no quieren compromisos.</div>
+    <div class="gcard-chips">
+      <span class="chip">Ryzen 7 7700X</span>
+      <span class="chip">RTX 4070</span>
+      <span class="chip">32GB DDR5</span>
+      <span class="chip">1TB NVMe</span>
+    </div>
+    <div class="gcard-arrow">Ver guía completa <span>→</span></div>
+  </div>
+
+  <div class="gcard reveal reveal-d2">
+    <div class="gcard-num">03</div>
+    <div class="gcard-budget">Presupuesto · ~700€</div>
+    <div class="gcard-title">PC para trabajo<br>y edición</div>
+    <div class="gcard-desc">Enfocado en CPU rápida, mucha RAM y almacenamiento NVMe veloz. Perfecto para edición de vídeo, diseño y multitarea.</div>
+    <div class="gcard-chips">
+      <span class="chip">Core i7-13700</span>
+      <span class="chip">32GB DDR5</span>
+      <span class="chip">2TB NVMe</span>
+      <span class="chip">RTX 4060</span>
+    </div>
+    <div class="gcard-arrow">Ver guía completa <span>→</span></div>
+  </div>
+</div>
+
+<!-- ACCESORIOS -->
+<div class="section-label reveal">
+  <span class="label-text">Accesorios calidad/precio</span>
+  <a href="accesorios.html" class="label-link">Ver todos →</a>
+</div>
+
+<div class="acc-grid">
+  <div class="accard reveal">
+    <div class="accard-icon">🖱️</div>
+    <div class="accard-name">Logitech G305</div>
+    <div class="accard-cat">Ratón gaming inalámbrico · Sensor HERO 12K</div>
+    <div class="accard-bottom">
+      <span class="accard-price">39€</span>
+      <span class="accard-badge b-rec">Top pick</span>
+    </div>
+  </div>
+  <div class="accard reveal reveal-d1">
+    <div class="accard-icon">⌨️</div>
+    <div class="accard-name">Keychron K2</div>
+    <div class="accard-cat">Teclado mecánico 75% · Switches táctiles</div>
+    <div class="accard-bottom">
+      <span class="accard-price">89€</span>
+      <span class="accard-badge b-pop">Popular</span>
+    </div>
+  </div>
+  <div class="accard reveal reveal-d2">
+    <div class="accard-icon">🎧</div>
+    <div class="accard-name">HyperX Cloud II</div>
+    <div class="accard-cat">Auriculares gaming 7.1 · Micrófono desmontable</div>
+    <div class="accard-bottom">
+      <span class="accard-price">69€</span>
+      <span class="accard-badge b-val">Valor</span>
+    </div>
+  </div>
+  <div class="accard reveal reveal-d3">
+    <div class="accard-icon">🖥️</div>
+    <div class="accard-name">AOC 24G2SP</div>
+    <div class="accard-cat">Monitor 24" IPS · 165Hz · 1ms</div>
+    <div class="accard-bottom">
+      <span class="accard-price">149€</span>
+      <span class="accard-badge b-rec">Top pick</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Build<em>Lab</em></div>
+  <p>Hecho con pasión por el hardware · 4º ESO Digitalización</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => io.observe(r));
+
+  // Score bars
+  const bars = document.querySelectorAll('.score-bar');
+  const barIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const w = e.target.getAttribute('data-w');
+        setTimeout(() => { e.target.style.width = w + '%'; }, 300);
+        barIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  bars.forEach(b => barIO.observe(b));
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accesorios — BuildLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808; --bg2:#0f0f0f; --bg3:#141414;
+    --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.12);
+    --text:#f2f2f2; --muted:#555; --muted2:#888;
+    --accent:#5b9cf6; --green:#3ecf8e; --orange:#f97316;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.025;pointer-events:none;z-index:1000;}
+  .cursor{width:10px;height:10px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+  .cursor-ring{width:36px;height:36px;border:1px solid rgba(91,156,246,0.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left 0.12s ease,top 0.12s ease;}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 48px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500;background:rgba(8,8,8,0.92);backdrop-filter:blur(20px);}
+  .logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.5px;color:#fff;text-decoration:none;}
+  .logo em{color:var(--accent);font-style:normal;}
+  .nav-links{display:flex;gap:32px;list-style:none;}
+  .nav-links a{font-size:13px;color:var(--muted2);text-decoration:none;transition:color 0.2s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--text);}
+  .nav-tag{font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--accent);background:rgba(91,156,246,0.1);border:1px solid rgba(91,156,246,0.2);padding:5px 12px;border-radius:20px;}
+
+  .page-header{padding:72px 48px 48px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:clamp(40px,6vw,72px);font-weight:800;letter-spacing:-2px;line-height:0.95;margin-bottom:16px;opacity:0;animation:fadeUp 0.7s 0.1s ease both;}
+  .page-header p{font-size:14px;color:var(--muted2);max-width:500px;line-height:1.8;opacity:0;animation:fadeUp 0.7s 0.25s ease both;}
+
+  .category{padding:0 48px 56px;}
+  .cat-title{
+    display:flex;align-items:center;gap:16px;
+    font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+    letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+    margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);
+  }
+  .cat-title::before{content:'';display:block;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+
+  .acc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .acc-card{
+    background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:32px;
+    cursor:none;transition:all 0.3s;
+    opacity:0;transform:translateY(16px);
+  }
+  .acc-card.visible{opacity:1;transform:translateY(0);}
+  .acc-card:hover{border-color:var(--border2);transform:translateY(-3px);}
+  .acc-icon{font-size:32px;margin-bottom:20px;display:block;}
+  .acc-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-0.3px;color:var(--text);margin-bottom:6px;}
+  .acc-model{font-size:11px;color:var(--muted);margin-bottom:16px;letter-spacing:0.3px;}
+  .acc-desc{font-size:13px;color:var(--muted2);line-height:1.7;margin-bottom:20px;}
+  .acc-pros{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;}
+  .pro{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted2);}
+  .pro::before{content:'✓';color:var(--green);font-weight:700;font-size:11px;flex-shrink:0;}
+  .acc-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);}
+  .acc-price{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;color:var(--text);}
+  .acc-badge{font-size:10px;font-weight:600;padding:4px 10px;border-radius:6px;}
+  .b-rec{color:var(--green);background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.2);}
+  .b-pop{color:var(--accent);background:rgba(91,156,246,0.1);border:1px solid rgba(91,156,246,0.2);}
+  .b-val{color:var(--orange);background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.2);}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  footer{border-top:1px solid var(--border);padding:36px 48px;display:flex;align-items:center;justify-content:space-between;}
+  .footer-logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:rgba(255,255,255,0.2);}
+  .footer-logo em{color:rgba(91,156,246,0.4);font-style:normal;}
+  footer p{font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="index.html" class="logo">Build<em>Lab</em></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="componentes.html">Componentes</a></li>
+    <li><a href="guias.html">Guías</a></li>
+    <li><a href="accesorios.html" class="active">Accesorios</a></li>
+  </ul>
+  <div><span class="nav-tag">4º ESO · Digitalización</span></div>
+</nav>
+
+<div class="page-header">
+  <h1>Accesorios<br><span style="color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.2)">calidad/precio</span></h1>
+  <p>Los periféricos marcan la diferencia en el día a día. Aquí solo entran los que de verdad merecen la pena por su precio.</p>
+</div>
+
+<!-- RATONES -->
+<div class="category">
+  <div class="cat-title">Ratones</div>
+  <div class="acc-grid">
+    <div class="acc-card">
+      <span class="acc-icon">🖱️</span>
+      <div class="acc-name">Logitech G305</div>
+      <div class="acc-model">Inalámbrico · Sensor HERO 12K · 99g</div>
+      <div class="acc-desc">El mejor ratón gaming inalámbrico por menos de 50€. Ligero, preciso y con una batería que dura meses. Mi primera recomendación para cualquiera que empiece.</div>
+      <div class="acc-pros">
+        <div class="pro">Sensor HERO 12K muy preciso</div>
+        <div class="pro">Batería de hasta 250 horas</div>
+        <div class="pro">Peso muy ligero (99g)</div>
+        <div class="pro">Receptor USB nano incluido</div>
+      </div>
+      <div class="acc-bottom">
+        <span class="acc-price">39€</span>
+        <span class="acc-badge b-rec">Top pick</span>
+      </div>
+    </div>
+    <div class="acc-card">
+      <span class="acc-icon">🖱️</span>
+      <div class="acc-name">Razer DeathAdder V3</div>
+      <div class="acc-model">Con cable · Sensor 30K DPI · 59g</div>
+      <div class="acc-desc">Uno de los ratones con mejor ergonomía del mercado. Si tienes mano grande y juegas mucho, este diseño es excepcional. Ultraligero con cable y sensor de primerísima.</div>
+      <div class="acc-pros">
+        <div class="pro">Ergonomía excepcional</div>
+        <div class="pro">Solo 59g (ultraligero)</div>
+        <div class="pro">Sensor Focus Pro 30K</div>
+        <div class="pro">Cable flexible tipo serpiente</div>
+      </div>
+      <div class="acc-bottom">
+        <span class="acc-price">59€</span>
+        <span class="acc-badge b-pop">Popular</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TECLADOS -->
+<div class="category">
+  <div class="cat-title">Teclados</div>
+  <div class="acc-grid">
+    <div class="acc-card">
+      <span class="acc-icon">⌨️</span>
+      <div class="acc-name">Keychron K2</div>
+      <div class="acc-model">Mecánico 75% · Bluetooth + USB · Backlight</div>
+      <div class="acc-desc">El teclado mecánico con mejor relación calidad/precio para uso mixto (trabajo y gaming). El factor 75% es perfecto: compacto pero con teclas de función. Compatible Mac y Windows.</div>
+      <div class="acc-pros">
+        <div class="pro">Inalámbrico y con cable</div>
+        <div class="pro">Muchas opciones de switches</div>
+        <div class="pro">Hotswappable (cambias switches)</div>
+        <div class="pro">Diseño premium en aluminio</div>
+      </div>
+      <div class="acc-bottom">
+        <span class="acc-price">89€</span>
+        <span class="acc-badge b-pop">Popular</span>
+      </div>
+    </div>
+    <div class="acc-card">
+      <span class="acc-icon">⌨️</span>
+      <div class="acc-name">Logitech G413</div>
+      <div class="acc-model">Mecánico TKL · Switches Romer-G · Aluminio</div>
+      <div class="acc-desc">Teclado mecánico sin numpad (TKL) con un chasis de aluminio muy sólido. Los switches Romer-G son táctiles y silenciosos para ser mecánicos, ideal si estás en casa con gente.</div>
+      <div class="acc-pros">
+        <div class="pro">Cuerpo de aluminio cepillado</div>
+        <div class="pro">Switches más silenciosos</div>
+        <div class="pro">Formato TKL (más espacio)</div>
+        <div class="pro">USB passthrough</div>
+      </div>
+      <div class="acc-bottom">
+        <span class="acc-price">69€</span>
+        <span class="acc-badge b-val">Valor</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MONITORES Y AUDIO -->
+<div class="category">
+  <div class="cat-title">Monitores y audio</div>
+  <div class="acc-grid">
+    <div class="acc-card">
+      <span class="acc-icon">🖥️</span>
+      <div class="acc-name">AOC 24G2SP</div>
+      <div class="acc-model">24" IPS · 165Hz · 1ms MPRT · FreeSync</div>
+      <div class="acc-desc">El monitor gaming de 24" que siempre recomiendo para empezar. Panel IPS con colores muy buenos, 165Hz fluidos y tiempo de respuesta rápido. Por menos de 150€ es casi imposible hacerlo mejor.</div>
+      <div class="acc-pros">
+        <div class="pro">Panel IPS (colores precisos)</div>
+        <div class="pro">165Hz muy fluidos</div>
+        <div class="pro">FreeSync Premium</div>
+        <div class="pro">Sin bordes en 3 lados</div>
+      </div>
+      <div class="acc-bottom">
+        <span class="acc-price">149€</span>
+        <span class="acc-badge b-rec">Top pick</span>
+      </div>
+    </div>
+    <div class="acc-card">
+      <span class="acc-icon">🎧</span>
+      <div class="acc-name">HyperX Cloud II</div>
+      <div class="acc-model">Gaming · Sonido 7.1 virtual · Micrófono desmontable</div>
+      <div class="acc-desc">Unos auriculares gaming que han aguantado el paso del tiempo. Comodidad brutal para sesiones largas, sonido muy bueno y micrófono que se quita cuando no lo necesitas. Clásico por algo.</div>
+      <div class="acc-pros">
+        <div class="pro">Espuma memory foam muy cómoda</div>
+        <div class="pro">Sonido 7.1 virtual por USB</div>
+        <div class="pro">Micrófono desmontable</div>
+        <div class="pro">Compatible PC, PS4, Xbox, móvil</div>
+      </div>
+      <div class="acc-bottom">
+        <span class="acc-price">69€</span>
+        <span class="acc-badge b-val">Valor</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Build<em>Lab</em></div>
+  <p>Hecho con pasión por el hardware · 4º ESO Digitalización</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX+'px'; cursor.style.top = e.clientY+'px';
+    ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px';
+  });
+  const cards = document.querySelectorAll('.acc-card');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach((e,i) => { if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'), i*80); });
+  }, {threshold:0.1});
+  cards.forEach(c => io.observe(c));
+</script>
+</body>
+</html>
